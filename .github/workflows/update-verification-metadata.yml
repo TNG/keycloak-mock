@@ -8,6 +8,7 @@ on:
       - 'settings.gradle.kts'
       - 'build-logic/**/build.gradle.kts'
       - '**/build.gradle.kts'
+      - 'gradle/wrapper/gradle-wrapper.properties'
   workflow_dispatch:
     # manual re-run, e.g. after dependabot updated an existing PR
 
@@ -53,13 +54,24 @@ jobs:
         if: steps.skip.outputs.skip != 'true'
         run: ./gradlew --write-verification-metadata sha256 --dependency-verification strict --refresh-dependencies build
 
-      - name: Guard against altered existing entries
+      - name: Check for metadata changes
         if: steps.skip.outputs.skip != 'true'
+        id: changes
+        run: |
+          if git diff --quiet -- gradle/verification-metadata.xml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Verification metadata is unchanged; nothing to commit."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Guard against altered existing entries
+        if: steps.changes.outputs.changed == 'true'
         run: bash scripts/check-verification-metadata-additive.sh
 
       - name: Generate app installation token
         id: app-token
-        if: steps.skip.outputs.skip != 'true'
+        if: steps.changes.outputs.changed == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.METADATA_UPDATER_CLIENT_ID }}
@@ -67,7 +79,7 @@ jobs:
           permission-contents: write
 
       - name: Commit updated metadata
-        if: steps.skip.outputs.skip != 'true'
+        if: steps.changes.outputs.changed == 'true'
         # Committing via the REST API makes GitHub sign the commit, so it shows
         # up as "Verified" and satisfies the signed-commits branch protection.
         uses: suzuki-shunsuke/commit-action@5eaa5ecce3ffe93d09a85b946dc5136e3713b1b7 # v1.1.0
