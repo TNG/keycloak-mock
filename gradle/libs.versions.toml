@@ -1,10 +1,10 @@
 [versions]
 # --- build & plugin versions ---
 gradle = "9.9.3"
-axionRelease = "1.21.4"
+axionRelease = "1.21.5"
 buildconfig = "6.1.2"
 dockerCompose = "0.17.21"
-jib = "3.5.4"
+jib = "3.5.5"
 nmcp = "1.6.2"
 nodeGradle = "7.1.0"
 shadow = "9.6.1"
