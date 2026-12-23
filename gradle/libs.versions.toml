@@ -37,7 +37,7 @@ jsoup = "1.24.1"
 # the enforcer has become decoupled from the keycloak release, see https://github.com/keycloak/keycloak/issues/30787
 keycloakPolicyEnforcer = "26.0.13"
 mockito = "5.25.0"
-springBoot = "4.2.0"
+springBoot = "4.2.1"
 
 # --- container & node tooling ---
 temurinJre = "25.0.3_9-jre"
